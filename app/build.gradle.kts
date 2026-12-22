@@ -65,7 +65,7 @@ android {
     lint {
         warningsAsErrors = true
         // Newer versions appear every week; a check that fails without a change to the code helps nobody.
-        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
     }
 
     // Robolectric runs the tests against the app's real manifest and resources.

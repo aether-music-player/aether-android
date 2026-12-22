@@ -1,6 +1,7 @@
 import kotlinx.kover.gradle.plugin.dsl.AggregationType
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import kotlinx.kover.gradle.plugin.dsl.GroupingEntityType
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -19,6 +20,17 @@ plugins {
 detekt {
     config.setFrom("detekt.yml")
     source.setFrom("app/src", "libs/opensubsonic/src")
+}
+
+// --- tests: name what failed and why, also in the quiet runs of make and CI ----
+
+subprojects {
+    tasks.withType<Test>().configureEach {
+        testLogging.quiet {
+            events("failed")
+            exceptionFormat = TestExceptionFormat.FULL
+        }
+    }
 }
 
 // --- coverage: per package; `make coverage` holds each to the minimum ----------
