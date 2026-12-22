@@ -1,0 +1,68 @@
+# The Kotlin counterpart of the server's .golangci.yaml: unused code, suspicious
+# code, and the same limits for complexity and nesting. Style is left alone.
+# A @Suppress needs a comment that says why.
+config:
+  validation: true
+
+console-reports:
+  active: true
+  exclude:
+    - 'ComplexityReport'
+    - 'FileBasedFindingsReport'
+    - 'FindingsReport'
+    - 'NotificationReport'
+    - 'ProjectStatisticsReport'
+
+complexity:
+  active: true
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 21 # reports from here on, so 20 is still fine, as with gocyclo
+  NestedBlockDepth:
+    active: true
+    threshold: 6 # so 5 is still fine
+
+coroutines:
+  active: true
+  RedundantSuspendModifier:
+    active: true
+  SuspendFunWithFlowReturnType:
+    active: true
+
+potential-bugs:
+  active: true
+  CastNullableToNonNullableType:
+    active: true
+  DoubleMutabilityForCollection:
+    active: true
+  EqualsAlwaysReturnsTrueOrFalse:
+    active: true
+  EqualsWithHashCodeExist:
+    active: true
+  ImplicitDefaultLocale:
+    active: true
+  UnreachableCode:
+    active: true
+  UnsafeCallOnNullableType:
+    active: false
+  UnusedUnaryOperator:
+    active: true
+
+style:
+  active: true
+  ForbiddenComment:
+    active: true
+    comments:
+      - 'FIXME:'
+      - 'STOPSHIP:'
+  UnusedImports:
+    active: true
+  UnusedParameter:
+    active: true
+  UnusedPrivateClass:
+    active: true
+  UnusedPrivateMember:
+    active: true
+    ignoreAnnotated: ['Preview']
+  UnusedPrivateProperty:
+    active: true

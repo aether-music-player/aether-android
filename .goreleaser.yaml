@@ -1,0 +1,30 @@
+version: 2
+project_name: aether-android
+
+# Gradle builds the APK; goreleaser does for it what it does for the server's
+# binaries: version from the tag, checksums, changelog, GitHub release.
+before:
+  hooks:
+    - make apk VERSION={{ .Version }}
+
+builds:
+  - skip: true
+
+checksum:
+  name_template: 'checksums.txt'
+  extra_files:
+    - glob: ./build/apk/*.apk
+
+release:
+  extra_files:
+    - glob: ./build/apk/*.apk
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
