@@ -31,4 +31,6 @@ Open **User settings → Offline** to choose:
 
 **On this phone**, on the start page, lists what is stored. Logging out removes it.
 
+Aether for Android is under the [GNU AGPL v3.0](LICENSE), like the server.
+
 The typeface is [Inter](licenses/Inter-OFL.txt), under the SIL Open Font License 1.1.
