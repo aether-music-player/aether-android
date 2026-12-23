@@ -23,7 +23,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
+
+      # A tag can read the caches of main, and the build job there needs the same libraries.
+      - name: Restore the downloads
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: gradle-build-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-build-
 
       # Android installs only signed APKs, and an update only when it is signed
       # with the same key as before. So a missing key stops the release here.
