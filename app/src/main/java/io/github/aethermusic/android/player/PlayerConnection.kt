@@ -364,6 +364,8 @@ class PlayerConnection(
         val position = exo.currentPosition
         val song = songAt(index)
         note("Error ${error.errorCodeName} in ${song?.title}")
+        // Paused while the song was loading: nothing may start by itself. The next play tries this song again.
+        if (!exo.playWhenReady) return
         val after = (index + 1 until exo.mediaItemCount) + if (exo.repeatMode == Player.REPEAT_MODE_ALL) 0 until index else emptyList()
         if (connectivity.isOffline && song?.streamUrl == null) {
             // Go on with what is here; come back to this song only if nothing is.

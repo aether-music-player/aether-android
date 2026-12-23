@@ -218,6 +218,37 @@ class PlayerConnectionTest : AppTest() {
         assertFalse(player.state.value.playing)
     }
 
+    @Test
+    fun `a song that fails while paused starts nothing, neither itself nor the next`() {
+        server.answer("/rest/stream") { FakeServer.json("{}") }
+        player.playAll(songs.take(2))
+        failWhilePaused()
+        assertEquals("a", player.state.value.current?.id)
+        assertTrue(notices.isEmpty())
+        server.answer("/rest/stream") { FakeServer.bytes(FakeServer.wav(40), "audio/wav") }
+        player.play()
+        playUntil("the song after all") { player.exo.isPlaying }
+        assertEquals("a", player.state.value.current?.id)
+    }
+
+    @Test
+    fun `a pause holds when the server goes away and comes back`() {
+        server.down = true
+        player.playAll(songs.take(2))
+        failWhilePaused()
+        loseServer()
+        findServer()
+        pass(1_000)
+        assertFalse(player.state.value.playing)
+    }
+
+    private fun failWhilePaused() {
+        player.exo.pause()
+        playUntil("the error") { player.log.value.any { "Error" in it } }
+        pass(1_000)
+        assertFalse(player.state.value.playing)
+    }
+
     private fun stopWithServer() {
         // The app only finds out when it asks for the first song.
         server.down = true
