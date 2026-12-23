@@ -2,11 +2,21 @@
 # and the minified build, so that a break in it is caught before a release.
 # One job each, so they run in parallel and fail independently; each shows up
 # on a PR as `android / <job>`.
+#
+# Each job has a download cache of its own. In a shared one the job that ends
+# first, with the fewest libraries, decides what is kept; the others download
+# theirs in every run, until Maven Central answers 429 (too many requests).
 name: android
 
 on:
+  # The pull request has tested the code already. Main runs only to refill the download
+  # caches, which pull requests and tags can read from main alone.
   push:
     branches: [main]
+    paths:
+      - 'gradle/**'
+      - '**/*.gradle.kts'
+      - .github/workflows/android.yml
   pull_request:
 
 permissions:
@@ -24,7 +34,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
+
+      - name: Cache the downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: gradle-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ github.job }}-
+            gradle-
 
       - name: run tests
         run: make test
@@ -43,7 +64,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
+
+      - name: Cache the downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: gradle-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ github.job }}-
+            gradle-
 
       - name: detekt + Android lint
         run: make lint
@@ -59,7 +91,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
+
+      - name: Cache the downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: gradle-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ github.job }}-
+            gradle-
 
       - name: License check
         run: make license-check
@@ -75,7 +118,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
+
+      - name: Cache the downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository/org/robolectric
+          key: gradle-${{ github.job }}-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ github.job }}-
+            gradle-
 
       - name: Build the minified APK (unsigned)
         run: make apk
