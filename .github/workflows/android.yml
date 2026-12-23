@@ -9,8 +9,14 @@
 name: android
 
 on:
+  # The pull request has tested the code already. Main runs only to refill the download
+  # caches, which pull requests and tags can read from main alone.
   push:
     branches: [main]
+    paths:
+      - 'gradle/**'
+      - '**/*.gradle.kts'
+      - .github/workflows/android.yml
   pull_request:
 
 permissions:

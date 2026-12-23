@@ -18,7 +18,7 @@ From the emulator, a server on your own machine is at `http://10.0.2.2:<port>`.
 
 ## Tests and checks
 
-`make verify` is the definition of done. CI runs the same targets on pull requests and on `main` (`.github/workflows/android.yml`), plus the minified build.
+`make verify` is the definition of done. CI runs the same targets on pull requests (`.github/workflows/android.yml`), plus the minified build. After a merge it runs on `main` only when the libraries or the build setup changed, to refill the download caches.
 
 - **Coverage.** Each package needs 70% of its lines covered, as in the server. `ui` and the wiring in `AetherApp.kt` are outside this gate. Write tests for a package below the limit; do not lower `COVERAGE_THRESHOLD`. `make coverage-report` shows the missing lines.
 - **Real parts, not mocks.** Tests extend `AppTest`: the app's own container under Robolectric, with a real database, player and song store, against `FakeServer` on a real socket. The test is the main thread, so use `until`, `pass` and `run` to let the app work.
