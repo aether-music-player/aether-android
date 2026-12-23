@@ -180,8 +180,19 @@ class PlayerConnectionTest : AppTest() {
 
     private fun listenAt(ms: Long) {
         player.exo.pause()
-        player.seekTo(ms)
-        playUntil("the song at $ms") { player.exo.playbackState == Player.STATE_READY }
+        var at = ms
+        var dry = 0
+        player.seekTo(at)
+        playUntil("the song at $ms") {
+            // The simulated audio device takes everything that is loaded at once, where a real one holds less
+            // than a second. The player then waits for more while its buffer counts as full; a jump ends that.
+            dry = if (player.exo.playbackState == Player.STATE_BUFFERING && !player.exo.isLoading && player.exo.bufferedPosition > at) dry + 1 else 0
+            if (dry == 100) {
+                dry = 0
+                player.seekTo(++at)
+            }
+            player.exo.playbackState == Player.STATE_READY
+        }
         player.play()
         pass(500)
     }
